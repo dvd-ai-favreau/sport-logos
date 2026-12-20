@@ -37,11 +37,18 @@ def prog(label, pct, right, col):
     return (f'<div class="sp-progw" style="--c:{col}"><div class="sp-proghead"><span>{E(label)}</span><b>{E(right)}</b></div>'
             f'<div class="sp-prog"><i style="width:{pct}%"></i></div></div>')
 
-def card(title, emoji, color, inner, sub='', cid='', asof=''):
+def card(title, emoji, color, inner, sub='', cid='', asof='', fold=None, collapse_after=''):
     s = f' <span class="sp-sub">{E(sub)}</span>' if sub else ''
     if asof: s += f' <span class="sp-asof">à jour le {E(asof)}</span>'
     i = f' id="{cid}"' if cid else ''
-    return f'<article class="sp-card sp-c"{i} style="--c:{color}"><h3><span class="sp-emoji">{emoji}</span> {E(title)}{s}</h3>{inner}</article>'
+    if fold is None: fold = (emoji == '🏉')
+    ca = f' data-collapse-after="{collapse_after}"' if collapse_after else ''
+    head = f'<h3><span class="sp-emoji">{emoji}</span> {E(title)}{s}</h3>'
+    if fold:
+        body = f'<details open{ca}><summary>{head}</summary>{inner}</details>'
+    else:
+        body = head + inner
+    return f'<article class="sp-card sp-c"{i} style="--c:{color}">{body}</article>'
 
 def note(t): return f'<p class="sp-warn2">{t}</p>'
 def rk(i, col): return f'<span class="sp-rk" style="background:{col}">{i}</span>'
@@ -88,7 +95,7 @@ wk = card('Agenda et derniers résultats', '📌', '#14213d',
 S.insert(0, f'<section class="sp-part sp-s0"><h2>Cette semaine</h2><div class="sp-grid">{wk}</div></section>')
 
 
-cc=[card('Champions Cup 2026-2027', RUGBY, CC, prog('Phase de poules', 50, 'Journée 2 sur 4', CC), cid='cc-prog', asof='19 déc.')]
+cc=[card('Champions Cup 2026-2027', RUGBY, CC, prog('Phase de poules', 50, 'Journée 2 sur 4', CC), cid='cc-prog', asof='19 déc.', fold=False)]
 DATES={'Journée 1':'16-18 oct.','Journée 2':'11-13 déc.'}
 for pname, teams, res in POOLS:
     rows=[[rk(i, G1 if i<=4 else G3), tm(n,True), f'<b>{pts}</b>', j, f'{g}-{nn}-{pp}', d] for i,(n,j,g,nn,pp,d,pts) in enumerate(teams,1)]
@@ -100,16 +107,16 @@ for pname, teams, res in POOLS:
             h,sa,sb,a2 = re.match(r'(.+?) (\d+)–(\d+) (.+)', m).groups()
             rr.append([f'<span class="r-home">{tm(h,int(sa)>int(sb))}</span>', f'<b style="color:{CC}">{sa}–{sb}</b>', tm(a2,int(sb)>int(sa))])
     inner += '<h4>Résultats</h4>' + table(['Domicile','Score','Extérieur'], rr, '', ['r','c','l'])
-    cc.append(card(f'Champions Cup · {pname}', RUGBY, CC, inner, cid='cc-'+pname[-1], asof='19 déc.'))
+    cc.append(card(f'Champions Cup · {pname}', RUGBY, CC, inner, cid='cc-'+pname[-1], asof='19 déc.', collapse_after='2027-01-17'))
 cc_note = note('Champions Cup : classements d\'après itsrugby.fr. Les points diffèrent selon les sources (poule 1 : Leinster 6 ou 7, Sale 4 ou 6). Vérifie ça avant d\'agir sur epcrugby.com. Les 4 premiers de chaque poule se qualifient pour les huitièmes (début avril 2027, d\'après Wikipédia).')
-section('1 · En cours', 'sp-s1', f'<div class="sp-grid">{c1}{c2}</div><div class="sp-grid">{"".join(cc)}</div>{cc_note}')
+section('3 · En cours', 'sp-s1', f'<div class="sp-grid">{c1}{c2}</div><div class="sp-grid">{"".join(cc)}</div>{cc_note}')
 
 # ---- 2 Programme
 progl=[('14:00','Pau','Clermont','Canal+'),('16:00','Castres','Bordeaux-Bègles','Canal+ Live'),('16:00','Montpellier','Bayonne','Canal+ Live'),
  ('16:00','Perpignan','Lyon','Canal+ Sport'),('16:00','Vannes','La Rochelle','Canal+ Live'),('18:05','Racing 92','Stade Français','Canal+ Sport'),('21:05','Toulouse','Toulon','Canal+')]
 rows=[[f'<b style="color:{C_PRO}">{h}</b><br><span class="sp-muted">{ch}</span>', tm(a), tm(b)] for h,a,b,ch in progl]
 c = card('Top 14 · journée 13', RUGBY, C_PRO, table(['Heure','Domicile','Extérieur'], rows) + note('Les 7 matchs se jouent le dimanche 27 décembre. Horaires d\'après Ouest-France et Rugby Scope ; allrugby.com affiche une heure de plus. Vérifie ça avant d\'agir.'), sub='dimanche 27 décembre', asof='20 déc.')
-section('2 · Programme de la semaine', 'sp-s2', f'<div class="sp-grid">{c}</div><p class="sp-muted">Pas d\'événement cette semaine : F1, MotoGP, 6 Nations, XV de France.</p>')
+section('1 · Programme de la semaine', 'sp-s2', f'<div class="sp-grid">{c}</div><p class="sp-muted">Pas d\'événement cette semaine : F1, MotoGP, 6 Nations, XV de France.</p>')
 
 # ---- 3 À venir
 ev=[['5 fév.','Tournoi des 6 Nations 2027 : coup d\'envoi', f'{tm("Irlande")} – {tm("Angleterre")}'],
@@ -117,7 +124,7 @@ ev=[['5 fév.','Tournoi des 6 Nations 2027 : coup d\'envoi', f'{tm("Irlande")} �
     ['8-10 janv.','Champions Cup, journée 3','Leinster–Pau, Connacht–Toulouse, Montpellier–Northampton, Exeter–La Rochelle, Racing 92–Bristol, Bordeaux-Bègles–Munster, Stade Français–Cardiff, Sale–Clermont'],
     ['15-17 janv.','Champions Cup, journée 4','']]
 c = card('Prochains rendez-vous', '📅', C_NEXT, table(['Date','Événement','Détail'], ev) + note('Heures et chaînes à confirmer. Vérifie ça avant d\'agir.'), asof='20 déc.')
-section('3 · À venir', 'sp-s3', f'<div class="sp-grid">{c}</div>')
+section('2 · À venir', 'sp-s3', f'<div class="sp-grid">{c}</div>')
 
 # ---- Terminées
 f1p=[['1',tm('Max Verstappen') ,tm('Red Bull')],['2','Oscar Piastri',tm('McLaren')],['3','Kimi Antonelli',tm('Mercedes')],['4','George Russell',tm('Mercedes')],['5','Lando Norris',tm('McLaren')]]
@@ -140,6 +147,7 @@ for d,h,sc,a in nc:
 cards.append(card('Nations Championship · Finals Weekend', RUGBY, C_NC, table(['Domicile','Score','Extérieur'], rows, '', ['r','c','l']) + note('La France remporte le Nations Championship (finale 40-34). Les 5 autres scores viennent d\'une seule source (Sky Sports). Vérifie ça avant d\'agir.'), sub='Twickenham, 27-29 nov.', asof='30 nov.'))
 section('Terminées en 2026', 'sp-s4', f'<div class="sp-grid">{"".join(cards)}</div>', until='2026-12-31', pill='retirées à partir du 1er janvier 2027')
 
+S[:] = [S[0], S[2], S[3], S[1], S[4]]
 BODY = ('<div class="sp"><header><h1 class="sp-title">Tableau de bord sport</h1>'
  '<p class="sp-lead">Mis à jour le <b>20 décembre 2026</b> · week-end du 19 au 20 décembre · programme du 21 au 27 décembre · heures de Paris</p>'
  '<details class="sp-warn" id="a-verifier"><summary>À vérifier avant de s\'y fier</summary><ul>'
@@ -151,6 +159,12 @@ BODY = ('<div class="sp"><header><h1 class="sp-title">Tableau de bord sport</h1>
 
 CSS = '''
 .sp { width: 680px; max-width: 100%; margin: 0 auto; box-sizing: border-box; }
+.sp-c summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 6px; }
+.sp-c summary::-webkit-details-marker { display: none; }
+.sp-c summary::before { content: '▾'; color: var(--color-fg-muted); font-size: 12px; }
+.sp-c details:not([open]) > summary::before { content: '▸'; }
+.sp-c summary h3 { margin: 0 0 var(--cds-gap-sm); }
+.sp-c details:not([open]) > summary h3 { margin-bottom: 0; }
 .sp-s0 > h2 { border-left-color: #14213d; }
 .sp-asof { font-size: 11px; font-weight: 400; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 10px; padding: 1px 8px; margin-left: 6px; white-space: nowrap; }
 .sp-chips { display: flex; flex-wrap: wrap; gap: 8px 18px; }
@@ -180,6 +194,7 @@ out = HEAD + BODY + """
 <script>
   (() => {
     const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+    document.querySelectorAll('[data-collapse-after]').forEach((el) => { if (today > el.dataset.collapseAfter) el.removeAttribute('open'); });
     document.querySelectorAll('[data-until]').forEach((el) => { if (today > el.dataset.until) el.setAttribute('data-expired', ''); });
   })();
 </script>

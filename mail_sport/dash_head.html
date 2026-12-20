@@ -72,6 +72,12 @@
 .sp-filter { display: inline-flex; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
 
 .sp { width: 680px; max-width: 100%; margin: 0 auto; box-sizing: border-box; }
+.sp-c summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 6px; }
+.sp-c summary::-webkit-details-marker { display: none; }
+.sp-c summary::before { content: '▾'; color: var(--color-fg-muted); font-size: 12px; }
+.sp-c details:not([open]) > summary::before { content: '▸'; }
+.sp-c summary h3 { margin: 0 0 var(--cds-gap-sm); }
+.sp-c details:not([open]) > summary h3 { margin-bottom: 0; }
 .sp-s0 > h2 { border-left-color: #14213d; }
 .sp-asof { font-size: 11px; font-weight: 400; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 10px; padding: 1px 8px; margin-left: 6px; white-space: nowrap; }
 .sp-chips { display: flex; flex-wrap: wrap; gap: 8px 18px; }
