@@ -109,7 +109,13 @@ for pname, teams, res in POOLS:
     inner += '<h4>Résultats</h4>' + table(['Domicile','Score','Extérieur'], rr, '', ['r','c','l'])
     cc.append(card(f'Champions Cup · {pname}', RUGBY, CC, inner, cid='cc-'+pname[-1], asof='19 déc.', collapse_after='2027-01-17'))
 cc_note = note('Champions Cup : classements d\'après itsrugby.fr. Les points diffèrent selon les sources (poule 1 : Leinster 6 ou 7, Sale 4 ou 6). Vérifie ça avant d\'agir sur epcrugby.com. Les 4 premiers de chaque poule se qualifient pour les huitièmes (début avril 2027, d\'après Wikipédia).')
-section('3 · En cours', 'sp-s1', f'<div class="sp-grid">{c1}{c2}</div><div class="sp-grid">{"".join(cc)}</div>{cc_note}')
+
+WR=[(1,'France',90.58),(2,'Irlande',90.43),(3,'Nouvelle-Zélande',90.17),(4,'Afrique du Sud',89.17),(5,'Angleterre',87.48),(6,'Écosse',83.91),(7,'Argentine',83.00),(8,'Australie',82.51),(9,'Pays de Galles',79.65),(10,'Fidji',77.24)]
+mx=WR[0][2]
+wrrows=[[str(r), tm(n,True), f'<div class="sp-prog sp-thin" style="--c:#0a7e8c"><i style="width:{round((p-70)/(mx-70)*100)}%"></i></div>', f'<b>{p:.2f}</b>'] for r,n,p in WR]
+wrcard = card('Classement mondial World Rugby · hommes', RUGBY, '#0a7e8c', table(['#','Nation','','Points'], wrrows, '', ['l','l','l','r']) + note('Top 10 après la finale du Nations Championship (mise à jour officielle du 30 novembre, d\'après RugbyPass et World Rugby). Italie 11e, Japon 13e. La barre part de 70 points. Vérifie ça avant d\'agir sur world.rugby.'), sub='top 10', asof='30 nov.', cid='world-rugby')
+
+section('3 · En cours', 'sp-s1', f'<div class="sp-grid">{c1}{c2}</div><div class="sp-grid">{"".join(cc)}</div>{cc_note}<div class="sp-grid">{wrcard}</div>')
 
 # ---- 2 Programme
 progl=[('14:00','Pau','Clermont','Canal+'),('16:00','Castres','Bordeaux-Bègles','Canal+ Live'),('16:00','Montpellier','Bayonne','Canal+ Live'),
@@ -145,6 +151,19 @@ for d,h,sc,a in nc:
     if d!=last: rows.append(d); last=d
     rows.append([f'<span class="r-home">{tm(h)}</span>', f'<b style="color:{C_NC}">{sc}</b>', tm(a)])
 cards.append(card('Nations Championship · Finals Weekend', RUGBY, C_NC, table(['Domicile','Score','Extérieur'], rows, '', ['r','c','l']) + note('La France remporte le Nations Championship (finale 40-34). Les 5 autres scores viennent d\'une seule source (Sky Sports). Vérifie ça avant d\'agir.'), sub='Twickenham, 27-29 nov.', asof='30 nov.'))
+
+def ncrows(rows):
+    out=[]
+    for i,(n,j,w,l,bp,d,p,col) in enumerate(rows,1):
+        out.append([rk(i,col), tm(n,True), j, w, l, bp, d, f'<b>{p}</b>'])
+    return out
+NCH=['#','Équipe','J','V','D','Bonus','Diff','Pts']; NCA=['l','l','r','r','r','r','r','r']
+nord=[('France',6,5,1,6,'+108',26,G1),('Angleterre',6,5,1,5,'+159',25,G2),('Irlande',6,5,1,4,'+60',24,G2),('Écosse',6,4,2,4,'+54',20,G3),('Pays de Galles',6,3,3,5,'-31',17,G3),('Italie',6,0,6,2,'-163',2,G3)]
+sud=[('Afrique du Sud',6,4,2,6,'+135',22,G1),('Nouvelle-Zélande',6,4,2,6,'+41',22,G2),('Australie',6,2,4,6,'+6',14,G3),('Argentine',6,2,4,3,'-55',11,G3),('Japon',6,1,5,1,'-158',5,G3),('Fidji',6,1,5,0,'-156',4,G3)]
+ncnote = note('Classements des poules après la journée 6 (ESPN, page sans date, consultée le 30 nov.). Les deux premiers de chaque conférence ont joué la finale (France–Afrique du Sud 40-34). Vérifie ça avant d\'agir : source unique.')
+cards.append(card('Nations Championship · Conférence Nord', RUGBY, C_NC, table(NCH, ncrows(nord), '', NCA), sub='après la journée 6', asof='30 nov.'))
+cards.append(card('Nations Championship · Conférence Sud', RUGBY, C_NC, table(NCH, ncrows(sud), '', NCA) + ncnote, sub='après la journée 6', asof='30 nov.'))
+
 section('Terminées en 2026', 'sp-s4', f'<div class="sp-grid">{"".join(cards)}</div>', until='2026-12-31', pill='retirées à partir du 1er janvier 2027')
 
 S[:] = [S[0], S[2], S[3], S[1], S[4]]
